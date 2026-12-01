@@ -3,10 +3,14 @@ name: Build macOS (Manual)
 on:
   workflow_dispatch:
     inputs:
-      architectures:
-        description: 'JSON array of package architectures (e.g. ["universal"] or ["arm64"])'
+      architecture:
+        description: 'Target macOS architecture (arm64, x86_64, or universal)'
         type: string
-        default: '["universal"]'
+        default: 'arm64'
+      runner:
+        description: 'GitHub-hosted macOS runner label'
+        type: string
+        default: 'macos-15'
 
 permissions:
   actions: read
@@ -18,13 +22,92 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  Build-macOS:
-    name: Build macOS (Unsigned)
-    permissions:
-      actions: read
-      contents: read
-      id-token: write
-    uses: ./.github/workflows/build-macos.yml
-    with:
-      architectures: ${{ inputs.architectures }}
-      unsigned: true
+  build:
+    name: Build macOS (${{ inputs.architecture }} on ${{ inputs.runner }})
+    runs-on: ${{ inputs.runner }}
+    env:
+      FVP_DEPS_URL: https://github.com/wang-bin/mdk-sdk/releases/latest/download/
+      FVP_DEPS_LATEST: 1
+      ERIKA_PREBUILT: "1"
+    steps:
+      - name: Select Xcode version
+        run: |
+          if [ -d /Applications/Xcode.app/Contents/Developer ]; then
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          fi
+          xcodebuild -version
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Restore cached macOS libmpv xcframework archive
+        id: libmpv-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .ci-cache/libmpv/macos-hdr.tar.gz
+          key: macos-libmpv-ARM64-3a4bd7a8bcdcfb7ff1f6809a97bea5a5872a323e7e56c50773cf5d01392ff74d
+          restore-keys: |
+            macos-libmpv-ARM64-
+          fail-on-cache-miss: true
+
+      - name: Configure macOS libmpv environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE_PATH="$GITHUB_WORKSPACE/.ci-cache/libmpv/macos-hdr.tar.gz"
+          test -s "$ARCHIVE_PATH"
+          XCODE_APP_PATH="$(dirname "$(dirname "$(xcode-select -p)")")"
+          {
+            echo "LIBMPV_DARWIN_BUILD_PROFILE=macos-hdr"
+            echo "LIBMPV_DARWIN_MPV_SRC=$GITHUB_WORKSPACE/third_party/mpv"
+            echo "LIBMPV_DARWIN_LIBPLACEBO_SRC=$GITHUB_WORKSPACE/third_party/libplacebo"
+            echo "LIBMPV_DARWIN_XCODE_APP=${XCODE_APP_PATH}"
+            echo "LIBMPV_DARWIN_XCFRAMEWORKS_ARCHIVE=${ARCHIVE_PATH}"
+          } >> "$GITHUB_ENV"
+
+      - name: Reset vendored media-kit macOS frameworks
+        shell: bash
+        run: |
+          set -euo pipefail
+          MACOS_LIBS_DIR="third_party/media-kit-upstream/libs/macos/media_kit_libs_macos_video/macos"
+          mkdir -p "${MACOS_LIBS_DIR}/Frameworks"
+          find "${MACOS_LIBS_DIR}/Frameworks" -maxdepth 1 -type d -name '*.xcframework' -exec rm -rf {} +
+          rm -rf "${MACOS_LIBS_DIR}/Frameworks/.symlinks"
+          rm -rf "${MACOS_LIBS_DIR}/.cache"
+
+      - name: Cache macOS Pods
+        uses: actions/cache@v4
+        with:
+          path: macos/Pods
+          key: macos-pods-${{ hashFiles('macos/Podfile.lock') }}-manual
+          restore-keys: |
+            macos-pods-${{ hashFiles('macos/Podfile.lock') }}-
+
+      - name: Setup Flutter Environment
+        id: setup
+        uses: ./.github/actions/setup-flutter
+
+      - name: Generate build info json
+        shell: bash
+        run: python3 .github/workflows/scripts/generate-build-info-json.py assets/build_info.json
+
+      - name: Build macOS Packages
+        uses: ./.github/actions/build-macos
+        with:
+          app-version: ${{ steps.setup.outputs.version }}
+          build-architectures: ${{ inputs.architecture }}
+
+      - name: Upload macOS Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-macOS-${{ inputs.architecture }}
+          path: |
+            NipaPlay_*_macOS_*.dmg
+            NipaPlay_*_macOS_*.zip
+            NipaPlay_*_macOS_*.pkg
+          if-no-files-found: error
+          compression-level: 0

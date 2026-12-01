@@ -1,0 +1,106 @@
+name: Build Android (Manual)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build Android APK (Self-Signed)
+    runs-on: ubuntu-latest
+    env:
+      FVP_DEPS_URL: https://github.com/wang-bin/mdk-sdk/releases/latest/download/
+      FVP_DEPS_LATEST: 1
+      ERIKA_PREBUILT: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ github.token }}
+          fetch-depth: 0
+          submodules: recursive
+
+      - name: Free workspace disk (pre-cache)
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet
+          sudo rm -rf /opt/ghc
+          sudo rm -rf /usr/local/lib/android/sdk/system-images
+          sudo rm -rf /usr/local/lib/android/sdk/emulator
+          sudo rm -rf /usr/local/lib/android/sdk/ndk/*
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/caches/jars-*
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-v2-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-v2-
+
+      - name: Setup Flutter Environment
+        id: setup
+        uses: ./.github/actions/setup-flutter
+        with:
+          java-version: '17'
+
+      - name: Generate build info json
+        shell: bash
+        run: python3 .github/workflows/scripts/generate-build-info-json.py assets/build_info.json
+
+      - name: Pre-download Gradle Wrapper
+        if: hashFiles('android/gradlew') != ''
+        run: |
+          cd android
+          chmod +x ./gradlew
+          ./gradlew --version || true
+        continue-on-error: true
+
+      - name: Generate self-signed keystore
+        id: keystore
+        shell: bash
+        run: |
+          set -euo pipefail
+          KS_PATH="${RUNNER_TEMP}/nipaplay-selfsigned.jks"
+          rm -f "$KS_PATH"
+          keytool -genkeypair -v \
+            -keystore "$KS_PATH" \
+            -storetype JKS \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -alias nipaplay \
+            -storepass nipaplay123 \
+            -keypass nipaplay123 \
+            -dname "CN=NipaPlay, OU=Custom, O=NipaPlay, L=Unknown, ST=Unknown, C=CN"
+          SIGNING_KEY_B64="$(base64 -w 0 "$KS_PATH")"
+          echo "::add-mask::${SIGNING_KEY_B64}"
+          echo "signing_key=${SIGNING_KEY_B64}" >> "$GITHUB_OUTPUT"
+          rm -f "$KS_PATH"
+
+      - name: Build Android APK
+        uses: ./.github/actions/build-android
+        with:
+          app-version: ${{ steps.setup.outputs.version }}
+          signing-key: ${{ steps.keystore.outputs.signing_key }}
+          keystore-password: nipaplay123
+          key-alias: nipaplay
+          key-password: nipaplay123
+
+      - name: Upload Android Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-Android
+          path: build/app/outputs/apk/release/NipaPlay-*.apk
+          if-no-files-found: error
+          compression-level: 0

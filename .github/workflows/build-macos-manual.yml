@@ -31,11 +31,17 @@ jobs:
       ERIKA_PREBUILT: "1"
     steps:
       - name: Select Xcode version
+        shell: bash
         run: |
-          if [ -d /Applications/Xcode.app/Contents/Developer ]; then
-            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          set -euo pipefail
+          XCODE_APP="$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -n 1 || true)"
+          if [ -z "$XCODE_APP" ] && [ -d /Applications/Xcode.app ]; then
+            XCODE_APP="/Applications/Xcode.app"
           fi
+          echo "Selected Xcode: ${XCODE_APP}"
+          sudo xcode-select -s "${XCODE_APP}/Contents/Developer"
           xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
 
       - name: Checkout repository
         uses: actions/checkout@v4

@@ -16,6 +16,7 @@ import 'package:nipaplay/themes/nipaplay/widgets/blur_dropdown.dart';
 import 'package:nipaplay/themes/nipaplay/widgets/hover_scale_text_button.dart';
 import 'package:nipaplay/themes/nipaplay/widgets/tvos_remote_text_input_scope.dart';
 import 'package:nipaplay/utils/app_accent_color.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/network_settings.dart';
 
 bool supportsUnifiedHttpProxySetting({
@@ -166,9 +167,9 @@ class _NetworkSettingsContentState extends State<NetworkSettingsContent> {
               ),
               subtitle: _text(
                 context,
-                '清除自定义 UA 并使用内核默认值',
-                '清除自訂 UA 並使用核心預設值',
-                'Clear the custom UA and use the player kernel default.',
+                '清除自定义 UA 并使用默认 UA（$defaultNipaPlayUserAgent）',
+                '清除自訂 UA 並使用預設 UA（$defaultNipaPlayUserAgent）',
+                'Clear the custom UA and use the default UA ($defaultNipaPlayUserAgent).',
               ),
               icon: Ionicons.refresh_outline,
               phoneIcon: cupertino.CupertinoIcons.refresh,
@@ -476,9 +477,9 @@ class _NetworkSettingsContentState extends State<NetworkSettingsContent> {
     if (ua.isEmpty) {
       return _text(
         context,
-        '未设置（使用内核默认 UA）',
-        '未設定（使用核心預設 UA）',
-        'Not set (using the player kernel default UA).',
+        '未设置（使用默认 UA：$defaultNipaPlayUserAgent）',
+        '未設定（使用預設 UA：$defaultNipaPlayUserAgent）',
+        'Not set (using default UA: $defaultNipaPlayUserAgent).',
       );
     }
     return ua.length > 60 ? '${ua.substring(0, 60)}...' : ua;
@@ -703,7 +704,7 @@ class _NetworkSettingsContentState extends State<NetworkSettingsContent> {
       enableSuggestions: false,
       cursorColor: AppAccentColors.current,
       decoration: InputDecoration(
-        hintText: 'Mozilla/5.0 ...',
+        hintText: defaultNipaPlayUserAgent,
         hintStyle: TextStyle(
           color: colorScheme.onSurface.withValues(alpha: 0.38),
         ),

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:webdav_client/webdav_client.dart' as webdav;
 import 'package:xml/xml.dart';
 
@@ -83,7 +84,7 @@ class WebDavIncrementalSyncTransport implements IncrementalSyncTransport {
       'accept-charset': 'utf-8',
       // Keep this aligned with the WebDAV browser. Some hosted gateways apply
       // different compatibility rules based on the client identifier.
-      'user-agent': 'WebDAVFS/3.0 (NipaPlay)',
+      'user-agent': defaultNipaPlayUserAgent,
     });
     _client.setConnectTimeout(15000);
     _client.setSendTimeout(60000);

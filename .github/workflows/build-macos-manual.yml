@@ -1,0 +1,30 @@
+name: Build macOS (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      architectures:
+        description: 'JSON array of package architectures (e.g. ["universal"] or ["arm64"])'
+        type: string
+        default: '["universal"]'
+
+permissions:
+  actions: read
+  contents: read
+  id-token: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: true
+
+jobs:
+  Build-macOS:
+    name: Build macOS (Unsigned)
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/build-macos.yml
+    with:
+      architectures: ${{ inputs.architectures }}
+      unsigned: true

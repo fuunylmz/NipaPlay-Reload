@@ -187,7 +187,7 @@ class BangumiService {
           WebRemoteAccessService.proxyUri(Uri.parse(item.url)),
           headers: {
             'Accept': 'application/json',
-            'User-Agent': 'NipaPlay/1.0',
+            'User-Agent': DandanplayService.userAgent,
             'X-AppId': appId,
             'X-Timestamp': timestamp.toString(),
             'X-Signature': signature,

@@ -14,6 +14,7 @@ import 'package:uuid/uuid.dart';
 import 'package:nipaplay/models/media_identity.dart';
 import 'package:nipaplay/services/media_library_scan.dart';
 import 'package:nipaplay/services/process_memory_cache.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/network_address_utils.dart';
 import 'package:nipaplay/src/rust/api/webdav_multistatus.dart' as rust_webdav;
 import 'package:nipaplay/src/rust/frb_generated.dart';
@@ -189,7 +190,7 @@ class WebDAVService {
   static const String _connectionsKey = 'webdav_connections';
   static const String _connectionTombstonesKey =
       'incremental_sync_webdav_connection_tombstones';
-  static const String _userAgent = 'WebDAVFS/3.0 (NipaPlay)';
+  static const String _userAgent = defaultNipaPlayUserAgent;
   static const int _defaultTimeoutMs = 15000;
   static const String _legacyPropfindRequestBody =
       '''<?xml version="1.0" encoding="utf-8" ?>

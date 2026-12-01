@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart'; // 用于 debugPrint
 import 'package:nipaplay/constants/settings_keys.dart';
 import 'package:nipaplay/services/app_http_proxy.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/system_resource_monitor.dart'; // 导入系统资源监控器
 import 'package:nipaplay/utils/globals.dart' as globals;
 import 'dart:async'; // 导入dart:async库
@@ -254,12 +255,18 @@ class PlayerFactory {
   static bool isKernelSupportedOnTvOS(PlayerKernelType type) =>
       type == PlayerKernelType.erika;
 
-  /// 获取自定义播放器 User-Agent（空字符串 = 用内核默认 UA）。
+  /// 获取自定义播放器 User-Agent（空字符串 = 使用应用默认 UA）。
   static String getCustomPlayerUA() {
     if (!_hasLoadedSettings) {
       _loadSettingsSync();
     }
     return _cachedCustomPlayerUA;
+  }
+
+  /// 获取生效的播放器 User-Agent（未配置自定义 UA 时使用应用默认值）。
+  static String getEffectivePlayerUA() {
+    final custom = getCustomPlayerUA();
+    return custom.isEmpty ? defaultNipaPlayUserAgent : custom;
   }
 
   /// 设置一次性 User-Agent（仅下一次打开视频时生效，不持久化，用后即清）。
@@ -280,7 +287,7 @@ class PlayerFactory {
   static String? getOneTimeUA() => _oneTimeUA;
 
   static void applyUserAgentForNextOpen(void Function(String) setUserAgent) {
-    setUserAgent(consumeOneTimeUA() ?? getCustomPlayerUA());
+    setUserAgent(consumeOneTimeUA() ?? getEffectivePlayerUA());
   }
 
   static int _clampPrecacheBufferSizeMb(int value) {

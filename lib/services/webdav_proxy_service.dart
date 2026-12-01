@@ -10,6 +10,7 @@ import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_router/shelf_router.dart';
 
 import 'package:nipaplay/services/webdav_service.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/webdav_http_auth.dart';
 
 /// WebDAV 本地认证代理。
@@ -22,7 +23,7 @@ import 'package:nipaplay/utils/webdav_http_auth.dart';
 class WebDAVProxyService {
   static const String _portKey = 'webdav_proxy_port';
   static const int _defaultPort = 33222;
-  static const String _userAgent = 'WebDAVFS/3.0 (NipaPlay)';
+  static const String _userAgent = defaultNipaPlayUserAgent;
 
   WebDAVProxyService._();
 

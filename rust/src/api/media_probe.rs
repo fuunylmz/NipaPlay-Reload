@@ -167,7 +167,7 @@ pub fn hash_file_head(file_path: String, max_bytes: Option<i32>) -> Result<Strin
 
 fn common_headers() -> HeaderMap {
     let mut headers = HeaderMap::new();
-    headers.insert(USER_AGENT, HeaderValue::from_static("NipaPlay/1.0"));
+    headers.insert(USER_AGENT, HeaderValue::from_static("chaichai/0.3.1"));
     headers.insert(ACCEPT, HeaderValue::from_static("*/*"));
     headers.insert(ACCEPT_ENCODING, HeaderValue::from_static("identity"));
     headers

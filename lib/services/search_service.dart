@@ -275,7 +275,7 @@ class SearchService {
 
       final headers = {
         'Accept': 'application/json',
-        'User-Agent': 'NipaPlay/1.0',
+        'User-Agent': DandanplayService.userAgent,
         'X-AppId': appId,
         'X-Signature': signature,
         'X-Timestamp': timestamp.toString(),

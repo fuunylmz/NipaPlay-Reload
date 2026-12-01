@@ -403,7 +403,15 @@ runs:
             exit 1
           fi
         else
-          echo "⏭️ 跳过应用签名（未提供证书）"
+          echo "🔐 未提供签名证书，对应用执行 ad-hoc 签名以兼容 Apple Silicon..."
+          while IFS='|' read -r variant_key xcode_archs artifact_label variant_suffix; do
+            APP_PATH="${MACOS_STAGING_ROOT}/${variant_suffix}/NipaPlay.app"
+            if [ -d "$APP_PATH" ]; then
+              codesign --force --deep --sign - "$APP_PATH"
+              codesign --verify --deep --strict "$APP_PATH"
+              echo "✅ ${artifact_label} ad-hoc 签名完成"
+            fi
+          done < "$MACOS_VARIANTS_FILE"
         fi
 
     - name: Notarize macOS App

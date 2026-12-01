@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'certificate_trust_service.dart';
 import 'app_http_proxy.dart';
 import 'system_proxy_service.dart';
@@ -14,6 +15,7 @@ class NipaHttpOverrides extends HttpOverrides {
 
     // 仅在真正的 IO 环境下设置回调
     if (!kIsWeb) {
+      client.userAgent = defaultNipaPlayUserAgent;
       client.findProxy = (uri) => AppHttpProxy.findProxy(
             uri,
             SystemProxyService.instance.findProxy,

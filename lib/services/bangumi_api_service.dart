@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nipaplay/services/web_remote_access_service.dart';
 import 'package:nipaplay/services/dandanplay_service.dart';
 import 'package:nipaplay/services/quarterly_review_cache.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/network_settings.dart';
 
 /// Bangumi API服务
@@ -19,7 +20,7 @@ import 'package:nipaplay/utils/network_settings.dart';
 class BangumiApiService {
   static const String _defaultBaseUrl = 'https://api.bgm.tv';
   static const String _defaultNextBaseUrl = 'https://next.bgm.tv';
-  static const String _userAgent = 'NipaPlay/1.0';
+  static const String _userAgent = defaultNipaPlayUserAgent;
   static const String _tokenKey = 'bangumi_access_token';
   static const String _userInfoKey = 'bangumi_user_info';
   static const String _isLoggedInKey = 'bangumi_logged_in';

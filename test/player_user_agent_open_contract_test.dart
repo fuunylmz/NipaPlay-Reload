@@ -24,7 +24,7 @@ void main() {
     PlayerFactory.applyUserAgentForNextOpen(player.setUserAgent);
     PlayerFactory.applyUserAgentForNextOpen(player.setUserAgent);
 
-    expect(player.userAgents, <String>['OneTimeClient/1.0', '']);
+    expect(player.userAgents, <String>['OneTimeClient/1.0', 'chaichai/0.3.1']);
   });
 
   test('empty User-Agent clears both native player option layers', () {

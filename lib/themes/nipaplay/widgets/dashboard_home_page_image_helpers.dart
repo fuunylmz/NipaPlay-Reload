@@ -117,7 +117,7 @@ Future<String?> _getBangumiHighQualityImage(String bangumiId) async {
     try {
       final response = await http.head(
         WebRemoteAccessService.proxyUri(Uri.parse(url)),
-        headers: {'User-Agent': 'NipaPlay/1.0'},
+        headers: {'User-Agent': defaultNipaPlayUserAgent},
       ).timeout(const Duration(seconds: 5));
       if (response.statusCode == 200) return url;
       if (response.statusCode == 302) {

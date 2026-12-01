@@ -118,7 +118,7 @@ abstract final class ExternalPlayerService {
       extraArgs.addAll(smoothArgs);
       _log('launch: 注入弹幕平滑参数: $smoothArgs');
     }
-    final userAgent = PlayerFactory.getCustomPlayerUA();
+    final userAgent = PlayerFactory.getEffectivePlayerUA();
     if (userAgent.isNotEmpty) {
       final userAgentArg = switch (playerType) {
         ExternalPlayerType.unset => null,

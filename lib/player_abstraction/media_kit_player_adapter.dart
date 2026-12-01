@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/scheduler.dart'; // 导入TickerProvider
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/subtitle_font_loader.dart';
 import 'package:nipaplay/utils/subtitle_file_utils.dart';
 import 'package:nipaplay/utils/platform_utils.dart';
@@ -384,7 +385,7 @@ class MediaKitPlayerAdapter
     _applyAndroidAudioOutput();
     applyMediaKitNetworkOptions(
       _setMpvPropertyOption,
-      userAgent: '',
+      userAgent: defaultNipaPlayUserAgent,
       httpProxy: _httpProxy,
     );
     _bootstrapPlatformVideoSurface();

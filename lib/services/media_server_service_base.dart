@@ -3,10 +3,10 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 import 'package:nipaplay/models/jellyfin_transcode_settings.dart';
 import 'package:nipaplay/models/server_profile_model.dart';
 import 'package:nipaplay/services/multi_address_server_service.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/url_name_generator.dart';
 import 'debug_log_service.dart';
 import 'media_server_device_id_service.dart';
@@ -22,8 +22,6 @@ abstract class MediaServerServiceBase {
   final List<VoidCallback> _readyCallbacks = [];
   final List<Function(bool)> _connectionStateCallbacks = [];
 
-  String? _cachedClientAppName;
-  String? _cachedClientVersion;
   String? _cachedClientPlatform;
 
   bool _transcodeEnabledCache = false;
@@ -147,20 +145,12 @@ abstract class MediaServerServiceBase {
 
   @protected
   Future<String> getClientInfo() async {
-    String appName;
-    String version;
+    const String appName = defaultClientAppName;
+    const String version = defaultClientVersion;
     String platform;
 
     try {
-      if (_cachedClientAppName == null ||
-          _cachedClientVersion == null ||
-          _cachedClientPlatform == null) {
-        final packageInfo = await PackageInfo.fromPlatform();
-        appName =
-            packageInfo.appName.isNotEmpty ? packageInfo.appName : 'NipaPlay';
-        version =
-            packageInfo.version.isNotEmpty ? packageInfo.version : '1.4.9';
-
+      if (_cachedClientPlatform == null) {
         platform = 'Flutter';
         if (!kIsWeb && !kDebugMode) {
           try {
@@ -171,17 +161,11 @@ abstract class MediaServerServiceBase {
           }
         }
 
-        _cachedClientAppName = appName;
-        _cachedClientVersion = version;
         _cachedClientPlatform = platform;
       } else {
-        appName = _cachedClientAppName!;
-        version = _cachedClientVersion!;
         platform = _cachedClientPlatform!;
       }
     } catch (_) {
-      appName = 'NipaPlay';
-      version = '1.4.9';
       platform = 'Flutter';
     }
 
@@ -702,7 +686,7 @@ abstract class MediaServerServiceBase {
   static const String defaultConnectionUserAgent =
       MediaServerTransport.defaultConnectionUserAgent;
 
-  /// 持久化全局连接 UA（留空表示使用默认 NipaPlay/1.0），立即刷新缓存，返回清洗后的值。
+  /// 持久化全局连接 UA（留空表示使用默认 chaichai/0.3.1），立即刷新缓存，返回清洗后的值。
   static Future<String> saveConnectionUserAgent(String userAgent) async {
     return MediaServerTransport.saveConnectionUserAgent(userAgent);
   }

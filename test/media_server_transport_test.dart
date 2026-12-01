@@ -22,7 +22,7 @@ void main() {
       timeout: const Duration(seconds: 1),
     );
 
-    expect(client.userAgents, ['NipaPlay/1.0', 'ExplicitClient/3.0']);
+    expect(client.userAgents, ['chaichai/0.3.1', 'ExplicitClient/3.0']);
   });
 
   test('closes its pending client only after a request times out', () async {

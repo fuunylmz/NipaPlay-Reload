@@ -1,4 +1,7 @@
-const String defaultNipaPlayUserAgent = 'NipaPlay/1.0';
+const String defaultClientAppName = 'chaichai';
+const String defaultClientVersion = '0.3.1';
+const String defaultNipaPlayUserAgent =
+    '$defaultClientAppName/$defaultClientVersion';
 
 /// Removes control characters that are invalid in an HTTP header value.
 String sanitizeHttpUserAgent(String value) =>

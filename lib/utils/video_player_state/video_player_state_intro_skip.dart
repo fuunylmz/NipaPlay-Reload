@@ -418,7 +418,7 @@ extension VideoPlayerStateSkipSegments on VideoPlayerState {
         Uri.parse('$baseUrl/v0/subjects/$subjectId'),
       );
       final response = await ddp_http.get(uri, headers: {
-        'User-Agent': 'NipaPlay/1.0',
+        'User-Agent': defaultNipaPlayUserAgent,
         'Accept': 'application/json',
       }).timeout(const Duration(seconds: 6));
 

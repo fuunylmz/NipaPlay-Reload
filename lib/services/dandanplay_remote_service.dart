@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:nipaplay/models/dandanplay_remote_model.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 
 class DandanplayRemoteService {
   DandanplayRemoteService._internal();
@@ -320,7 +321,7 @@ class DandanplayRemoteService {
   Map<String, String> _buildHeaders() {
     final headers = <String, String>{
       'Accept': 'application/json',
-      'User-Agent': 'NipaPlay/1.0',
+      'User-Agent': defaultNipaPlayUserAgent,
     };
 
     if (_apiToken?.isNotEmpty == true) {

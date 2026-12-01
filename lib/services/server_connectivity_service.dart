@@ -111,7 +111,7 @@ class ServerConnectivityService {
 
   Future<bool> _checkBangumi(String serverUrl) async {
     final uri = Uri.parse('$serverUrl/v0/subjects/1');
-    const headers = {'User-Agent': 'NipaPlay/1.0'};
+    const headers = {'User-Agent': DandanplayService.userAgent};
     try {
       final response =
           await http.get(uri, headers: headers).timeout(const Duration(seconds: 8));

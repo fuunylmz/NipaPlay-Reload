@@ -13,6 +13,7 @@ import 'package:nipaplay/services/smb_service.dart';
 import 'package:nipaplay/services/webdav_service.dart';
 import 'package:nipaplay/services/dandanplay_remote_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/player_event_log.dart';
 import 'package:nipaplay/utils/media_source_utils.dart';
 import 'package:nipaplay/utils/webdav_http_auth.dart';
@@ -937,7 +938,7 @@ class RemoteSubtitleService {
 
     final headers = <String, String>{
       'accept': 'application/json',
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
     };
     if (authHeader != null) {
       headers['authorization'] = authHeader;
@@ -1060,7 +1061,7 @@ class RemoteSubtitleService {
 
     final headers = <String, String>{
       'accept': 'application/json',
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
     };
     if (authHeader != null) {
       headers['authorization'] = authHeader;
@@ -1168,7 +1169,7 @@ class RemoteSubtitleService {
 
     final headers = <String, String>{
       'accept': 'application/json',
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
     };
     if (authHeader != null) {
       headers['authorization'] = authHeader;
@@ -1286,7 +1287,7 @@ class RemoteSubtitleService {
 
     final headers = <String, String>{
       'accept': 'application/json',
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
     };
     if (authHeader != null) {
       headers['authorization'] = authHeader;
@@ -1392,7 +1393,7 @@ class RemoteSubtitleService {
   Future<void> _downloadSharedRemoteAudio(
       RemoteAudioCandidate candidate, File destination) async {
     final headers = <String, String>{
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
       'accept': '*/*',
     };
     if (candidate.authorizationHeader != null &&
@@ -1455,7 +1456,7 @@ class RemoteSubtitleService {
   Future<void> _downloadSharedRemoteFont(
       RemoteFontCandidate candidate, File destination) async {
     final headers = <String, String>{
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
       'accept': '*/*',
     };
     if (candidate.authorizationHeader != null &&
@@ -1849,7 +1850,7 @@ class RemoteSubtitleService {
       dio,
       Uri.parse(rawUrl),
       auth,
-      headers: const {'user-agent': 'NipaPlay', 'accept': '*/*'},
+      headers: const {'user-agent': defaultNipaPlayUserAgent, 'accept': '*/*'},
     );
 
     final status = resp.statusCode ?? 0;
@@ -1928,7 +1929,7 @@ class RemoteSubtitleService {
   Future<void> _downloadSharedRemoteSubtitle(
       SharedRemoteSubtitleCandidate candidate, File destination) async {
     final headers = <String, String>{
-      'user-agent': 'NipaPlay',
+      'user-agent': defaultNipaPlayUserAgent,
       'accept': '*/*',
     };
     if (candidate.authorizationHeader != null &&

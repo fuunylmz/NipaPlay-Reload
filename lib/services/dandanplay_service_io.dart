@@ -18,10 +18,11 @@ import 'package:nipaplay/services/web_remote_access_service.dart';
 import 'package:nipaplay/services/nipaplay_server_router.dart';
 import 'package:nipaplay/src/rust/api/media_probe.dart' as rust_media;
 import 'package:nipaplay/src/rust/rust_init.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 
 class DandanplayService {
   static const String appId = "nipaplayv1";
-  static const String userAgent = "NipaPlay/1.0";
+  static const String userAgent = defaultNipaPlayUserAgent;
   static const String _linkedBangumiAccountKey =
       'dandanplay_linked_bangumi_account';
   static const String _loginTimestampKey = 'dandanplay_login_timestamp';

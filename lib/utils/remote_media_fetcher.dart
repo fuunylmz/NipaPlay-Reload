@@ -422,7 +422,7 @@ class RemoteMediaFetcher {
 
   static HttpClient _createHttpClientForUri(Uri uri) {
     final httpClient = HttpClient();
-    httpClient.userAgent = 'NipaPlay/1.0';
+    httpClient.userAgent = defaultNipaPlayUserAgent;
     httpClient.autoUncompress = false;
     if (_shouldBypassProxy(uri.host)) {
       httpClient.findProxy = (_) => 'DIRECT';

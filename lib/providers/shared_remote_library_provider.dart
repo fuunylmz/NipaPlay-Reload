@@ -12,6 +12,7 @@ import 'package:nipaplay/services/process_memory_cache.dart';
 import 'package:nipaplay/services/web_remote_access_service.dart';
 import 'package:nipaplay/services/webdav_service.dart';
 import 'package:nipaplay/services/smb_service.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 import 'package:nipaplay/utils/media_source_utils.dart';
 
 import 'package:nipaplay/models/playable_item.dart';
@@ -565,7 +566,7 @@ class SharedRemoteLibraryProvider extends ChangeNotifier {
     final sanitizedUri = _sanitizeUri(uri);
     final headers = <String, String>{
       'Accept': 'application/json',
-      if (!kIsWeb) 'User-Agent': 'NipaPlay/1.0',
+      if (!kIsWeb) 'User-Agent': defaultNipaPlayUserAgent,
     };
 
     final authHeader = _buildBasicAuthHeader(uri);
@@ -592,7 +593,7 @@ class SharedRemoteLibraryProvider extends ChangeNotifier {
     final sanitizedUri = _sanitizeUri(uri);
     final headers = <String, String>{
       'Accept': 'application/json',
-      if (!kIsWeb) 'User-Agent': 'NipaPlay/1.0',
+      if (!kIsWeb) 'User-Agent': defaultNipaPlayUserAgent,
       'Content-Type': 'application/json; charset=utf-8',
     };
 
@@ -624,7 +625,7 @@ class SharedRemoteLibraryProvider extends ChangeNotifier {
     final sanitizedUri = _sanitizeUri(uri);
     final headers = <String, String>{
       'Accept': 'application/json',
-      if (!kIsWeb) 'User-Agent': 'NipaPlay/1.0',
+      if (!kIsWeb) 'User-Agent': defaultNipaPlayUserAgent,
     };
 
     final authHeader = _buildBasicAuthHeader(uri);
@@ -688,7 +689,7 @@ class SharedRemoteLibraryProvider extends ChangeNotifier {
 
   HttpClient _createHttpClient(Uri uri) {
     final httpClient = HttpClient();
-    httpClient.userAgent = 'NipaPlay/1.0';
+    httpClient.userAgent = defaultNipaPlayUserAgent;
     httpClient.autoUncompress = false;
     if (_shouldBypassProxy(uri.host)) {
       httpClient.findProxy = (_) => 'DIRECT';

@@ -1,10 +1,11 @@
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
+import 'package:nipaplay/utils/http_user_agent.dart';
 
 abstract final class DandanplayAuth {
   static const String appId = 'nipaplayv1';
-  static const String userAgent = 'NipaPlay/1.0';
+  static const String userAgent = defaultNipaPlayUserAgent;
 
   /// The gateway holds the AppSecret; clients only use this compatibility value.
   static Future<String> getAppSecret() async => 'server-managed';

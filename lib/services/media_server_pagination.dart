@@ -33,7 +33,7 @@ Future<List<T>> loadMediaServerItems<T>({
   required Future<http.Response> Function(String) request,
   required Future<MediaServerPage<T>> Function(String) decode,
   required bool Function() isCurrent,
-  int pageSize = 200,
+  int pageSize = 50,
 }) async {
   if (pageSize <= 0) throw ArgumentError.value(pageSize, 'pageSize');
   final uri = Uri.parse(endpoint);
@@ -47,8 +47,7 @@ Future<List<T>> loadMediaServerItems<T>({
   final seen = <String>{};
   while (result.length < limit) {
     if (!isCurrent()) throw MediaServerRequestSuperseded();
-    query['Limit'] =
-        (random ? limit : math.min(pageSize, limit - result.length)).toString();
+    query['Limit'] = math.min(pageSize, limit - result.length).toString();
     query['StartIndex'] = offset.toString();
     final response =
         await request(uri.replace(queryParameters: query).toString());

@@ -20,7 +20,7 @@ void main() {
           final start = int.parse(query['StartIndex']!);
           final limit = int.parse(query['Limit']!);
           offsets.add(start);
-          expect(limit, lessThanOrEqualTo(200));
+          expect(limit, lessThanOrEqualTo(50));
           expect(query['ParentId'], 'library');
           expect(query['SortBy'], 'SortName');
           return http.Response(
@@ -33,7 +33,7 @@ void main() {
         },
       );
       expect(result, List.generate(total, (i) => '$i'));
-      expect(offsets.length, total ~/ 200);
+      expect(offsets.length, total ~/ 50);
     });
   }
 
